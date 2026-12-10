@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import art from "@/content/scene-art.json";
 import { backdrop, type Layer } from "@/content/scene-layout";
+import { INK } from "@/components/ui/letter/Envelope";
+import { LetterButton } from "@/components/ui/letter/LetterButton";
 import "./coconut.css";
 
 // Easter egg on the menu's palm (scene-layout backdrop "palm-right"). Hover: the tree sways a little. Tap: it shakes, harder each time.
@@ -92,7 +94,7 @@ type Phase = "hang" | "fall" | "open" | "sent";
 
 // onOpen gets the letter's box on screen and returns whether the puzzle opened (the menu may be busy).
 export function CoconutPalm({ img, box, onOpen }: { img: ReactElement<{ src: string }>; box: CSSProperties; onOpen: (from: DOMRect) => boolean }) {
-  const shake = useRef<HTMLDivElement>(null), nut = useRef<HTMLDivElement>(null), swing = useRef<HTMLDivElement>(null), letter = useRef<HTMLDivElement>(null);
+  const shake = useRef<HTMLDivElement>(null), nut = useRef<HTMLDivElement>(null), swing = useRef<HTMLDivElement>(null);
   const taps = useRef(0), timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [hover, setHover] = useState(false), [phase, setPhase] = useState<Phase>("hang");
   const [round, setRound] = useState(0);   // which coconut this is: each one is a new element (see the nut below)
@@ -118,9 +120,9 @@ export function CoconutPalm({ img, box, onOpen }: { img: ReactElement<{ src: str
     if (n >= TAPS) later(220, drop); // let go near the top of the last shake
   };
 
-  const send = () => {
-    if (phase !== "open" || !letter.current) return;
-    if (onOpen(letter.current.getBoundingClientRect())) { setPhase("sent"); regrow(); }
+  const send = (from: DOMRect) => {
+    if (phase !== "open") return;
+    if (onOpen(from)) { setPhase("sent"); regrow(); }
   };
 
   // The coconut is a window onto the palm image itself, so it is exactly the painted one; the scar under it covers the gap it leaves.
@@ -156,19 +158,16 @@ export function CoconutPalm({ img, box, onOpen }: { img: ReactElement<{ src: str
           <Half side="left" /><Half side="right" />
         </div>
       )}
+      {/* The shared pop-up letter (src/components/ui/letter), springing up out of the halves. */}
       {phase === "open" && (
-        <div className="coco-letter" style={{ left: pctX(STOP + R), top: pctY(FLOOR - 2 * R - 95), width: pctX(100) }} onClick={send} title="Open the letter">
-          <i className="coco-glow" />
-          <div className="coco-letter-pop"><div className="coco-letter-float" ref={letter}><Envelope /></div></div>
-          <span className="coco-sparkle s1" /><span className="coco-sparkle s2" /><span className="coco-sparkle s3" />
-        </div>
+        <LetterButton className="coco-letter" onOpen={send}
+          style={{ left: pctX(STOP + R), top: pctY(FLOOR - 2 * R - 95), width: pctX(100), "--letter-from-x": "-34%", "--letter-from-y": "215%", "--letter-from-rotate": "-30deg" } as CSSProperties} />
       )}
     </div>
   );
 }
 
 // Drawn to match the painted coconuts: mauve-brown shell, deep purple ink line, a few hatch strokes.
-const INK = "#1f0743";
 function Shell({ id }: { id: string }) {
   return (
     <radialGradient id={id} cx="36%" cy="30%" r="80%">
@@ -186,19 +185,6 @@ function Half({ side }: { side: "left" | "right" }) {
       <ellipse cx="50" cy="26" rx="46" ry="20" fill="#fff3dc" stroke={INK} strokeWidth="5" />
       <ellipse cx="50" cy="28" rx="32" ry="12" fill="#efd4b6" />
       <ellipse cx="41" cy="25" rx="12" ry="3.4" fill="#fff" opacity=".9" />
-    </svg>
-  );
-}
-
-// The letter that comes out of the coconut: a cream envelope in the scene's ink line, sealed with a pink "?" wax seal.
-export function Envelope() {
-  return (
-    <svg viewBox="0 0 120 84" className="coco-svg coco-envelope">
-      <rect x="4" y="4" width="112" height="76" rx="6" fill="#fff3dc" stroke={INK} strokeWidth="5" />
-      <path d="M6 76L50 44M114 76L70 44" stroke={INK} strokeWidth="3.5" strokeLinecap="round" opacity=".55" />
-      <path d="M6 8L60 50L114 8" fill="#f6dcc0" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-      <circle cx="60" cy="50" r="13" fill="var(--pink)" stroke={INK} strokeWidth="4" />
-      <text x="60" y="57" textAnchor="middle" fontSize="19" fill="var(--yellow)" style={{ fontFamily: "var(--font-anton)" }}>?</text>
     </svg>
   );
 }

@@ -22,7 +22,7 @@ src/
     page.tsx           Home: scroll intro that lands on the game-style main menu
     (site)/            Content pages sharing the header and footer (URL unchanged)
   components/
-    ui/                Shared UI primitives
+    ui/                Shared UI primitives (ui/letter: the letter pop-up animation, see its README)
     layout/            Shared page shells and navigation
   features/            Feature-specific components and logic
     intro/             Scroll-driven HACKNITR wordmark reveal
@@ -53,7 +53,7 @@ Empty folders contain `.gitkeep` files so the structure survives a clone. Remove
 
 - The event schedule in `src/content/events.ts` is a placeholder. The intro scene and menu backdrop are stacked from the Gemini layers in `assets/layers/`: positions are in `src/content/scene-layout.ts` (edit and save, the page updates). After adding or replacing a raw layer, run `npm run art -- --recut` to cut it out into `public/intro/layers/`. Regenerate the campus map with `node assets/map/build-map.mjs`; image prompts for missing art are in `IMAGE-PROMPTS.md`.
 
-- The main menu hides an easter egg: tap the palm tree three times and a coconut falls, cracks open by the auto, and its letter opens a short puzzle. Its questions are in `src/content/coconut-puzzles.ts`; anyone can add, edit or remove them there (instructions and a template are at the top of the file), and `npm run check` catches a question without answers.
+- The main menu hides an easter egg: tap the palm tree three times and a coconut falls, cracks open by the auto, and its letter opens a short puzzle. The letter animation is a shared component, `src/components/ui/letter` (usage in its README), for showing any message the same way. The puzzle questions are in `src/content/coconut-puzzles.ts`; anyone can add, edit or remove them there (instructions and a template are at the top of the file), and `npm run check` catches a question without answers.
 
 No backend services or authentication are included.
 

@@ -6,7 +6,7 @@
 .coco-tree.hover .coco-sway{animation-play-state:running}
 @keyframes coco-sway{0%,100%{transform:rotate(0)}30%{transform:rotate(.55deg)}70%{transform:rotate(-.4deg)}}
 .coco-hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.opening:not(.done) .coco-hit,.opening:not(.done) .coco-letter{pointer-events:none} /* the menu sits under the intro until it lands: no invisible hot spot */
+.opening:not(.done) :is(.coco-hit,.coco-letter){pointer-events:none} /* the menu sits under the intro until it lands: no invisible hot spot */
 
 /* The falling coconut is an oval window onto the palm image, lined up over the painted one. The scar under it is the shadowed gap it leaves. */
 .coco-nut{position:absolute;will-change:transform}
@@ -38,25 +38,10 @@
 .coco-burst{position:absolute;left:50%;top:40%;width:120%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;opacity:0;animation:coco-burst .5s ease-out}
 @keyframes coco-burst{from{scale:.4;opacity:1}to{scale:1.3;opacity:0}}
 
-/* The letter: springs up out of the halves, then hovers, glowing and twinkling, until it is clicked. Its resting state is the final frame, so it still shows with reduced motion. */
-.coco-letter{position:absolute;aspect-ratio:120/84;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.coco-letter-pop{position:relative;width:100%;height:100%;animation:coco-emerge .9s cubic-bezier(.2,1.35,.4,1) .2s both}
-@keyframes coco-emerge{from{transform:translate(-34%,215%) scale(.1) rotate(-30deg);opacity:0}30%{opacity:1}to{transform:none}}
-.coco-letter-float{width:100%;height:100%;filter:drop-shadow(0 0 5px rgb(255 210 74/.85)) drop-shadow(0 4px 0 rgb(30 15 61/.35));transition:scale .25s cubic-bezier(.3,1.6,.5,1);animation:coco-float 2.2s ease-in-out 1.1s infinite alternate}
-@keyframes coco-float{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-16%) rotate(4deg)}}
-.coco-letter:hover .coco-letter-float{scale:1.18}
-.coco-glow{position:absolute;inset:-70% -45%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgb(255 210 74/.6),rgb(255 95 168/.28) 55%,transparent);
-  animation:coco-in .6s ease-out .6s both,coco-glow 1.4s ease-in-out 1.2s infinite alternate}
-@keyframes coco-in{from{opacity:0}}
-@keyframes coco-glow{from{scale:.8}to{scale:1.15}}
-.coco-sparkle{position:absolute;width:18%;aspect-ratio:1;pointer-events:none;background:var(--white);scale:0;
-  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:coco-twinkle 1.8s ease-in-out infinite}
-.coco-sparkle.s1{left:-22%;top:-26%;animation-delay:1.1s}
-.coco-sparkle.s2{right:-24%;top:8%;width:13%;background:var(--yellow);animation-delay:1.7s}
-.coco-sparkle.s3{left:68%;bottom:-30%;width:12%;animation-delay:2.2s}
-@keyframes coco-twinkle{0%,100%{scale:0;rotate:0deg}50%{scale:1;rotate:90deg}}
+/* The letter (the shared LetterButton, src/components/ui/letter) floats over the cracked coconut. */
+.coco-letter{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}
 
-/* The puzzle: the menu's info scene (eyebrow, Anton title, ink card with the pink offset shadow), plus an answer field. */
+/* The puzzle (opened by the shared LetterReveal): the menu's info scene (eyebrow, Anton title, ink card with the pink offset shadow), plus an answer field. */
 .coco-question{font-size:20px;line-height:1.4;margin:0 0 14px}
 .coco-clue{display:inline-block;margin:0 0 20px;padding:8px 14px;border-left:3px solid var(--pink);background:rgb(255 255 255/.05);color:var(--yellow);font:700 22px var(--font-barlow);letter-spacing:.1em}
 .coco-form label{display:block;margin-bottom:8px}
@@ -71,44 +56,5 @@
 @keyframes coco-nope{20%{transform:translateX(-8px) rotate(-.6deg)}45%{transform:translateX(7px) rotate(.5deg)}70%{transform:translateX(-4px)}}
 @media(max-width:700px){.coco-question{font-size:17px}.coco-clue{font-size:18px}}
 
-/* Opening the letter (CoconutPuzzle.tsx). The envelope flies in from the menu (script), its flap swings open and the note rises out ("open"),
-   then the envelope drops away while the note grows into the card ("read"). Stacking inside the envelope: back, open flap, note, pocket, closed flap. */
-.coco-intro{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.coco-intro::before,.coco-intro::after{content:'';position:absolute;left:50%;top:52%;aspect-ratio:1;translate:-50% -50%;opacity:0;scale:.4;transition:opacity .45s,scale .9s cubic-bezier(.2,.9,.3,1)}
-.coco-intro::before{width:min(680px,140vw);background:radial-gradient(closest-side,rgb(255 210 74/.42),rgb(255 95 168/.18) 50%,transparent)}
-.coco-intro::after{width:min(1100px,220vw);background:repeating-conic-gradient(rgb(255 210 74/.13) 0 7deg,transparent 7deg 22deg);
-  -webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent);animation:coco-spin 14s linear infinite}
-@keyframes coco-spin{to{rotate:1turn}}
-.coco-intro.open::before,.coco-intro.open::after{opacity:1;scale:1}
-
-.coco-env{position:absolute;left:50%;top:52%;width:min(360px,74vw);aspect-ratio:120/84;translate:-50% -50%;perspective:900px}
-.coco-env-back{position:absolute;inset:0;z-index:0;background:#e6c09f;border:3.5px solid #1f0743;border-radius:7px;box-shadow:8px 8px 0 var(--pink)}
-.coco-env-paper{position:absolute;z-index:2;left:8%;right:8%;top:31%;height:64%;padding:9% 8%;display:flex;flex-direction:column;gap:9%;background:var(--ink);box-shadow:4px 4px 0 var(--pink);
-  transition:transform .6s cubic-bezier(.3,1.25,.5,1) .3s}
-.coco-env-paper i{display:block;height:7%;width:85%;border-radius:2px;background:rgb(255 255 255/.28)}
-.coco-env-paper i:first-child{width:45%;background:var(--yellow)}
-.coco-env-paper i:last-child{width:62%}
-.coco-env-front{position:absolute;inset:0;z-index:3;width:100%;height:100%;overflow:visible}
-.coco-env-flap{position:absolute;z-index:4;left:0;right:0;top:0;height:60%;transform-origin:50% 0;transition:transform .5s cubic-bezier(.5,0,.3,1),z-index 0s .25s}
-.coco-env-flap svg{display:block;width:100%;height:100%;overflow:visible}
-.coco-env-seal{position:absolute;left:50%;bottom:0;width:22%;aspect-ratio:1;translate:-50% 40%;display:grid;place-items:center;border:3px solid #1f0743;border-radius:50%;
-  background:var(--pink);color:var(--yellow);font:clamp(18px,4.5vw,32px)/1 var(--font-anton);transition:scale .3s ease-in,opacity .3s ease-in}
-.coco-intro:is(.open,.read) .coco-env-flap{transform:rotateX(180deg);z-index:1}
-.coco-intro:is(.open,.read) .coco-env-seal{scale:1.7;opacity:0}
-.coco-intro:is(.open,.read) .coco-env-paper{transform:translateY(-82%)}
-.coco-intro.read .coco-env-paper{visibility:hidden} /* the card takes over from here, starting on the note's box */
-.coco-intro.read .coco-env{animation:coco-env-out .5s cubic-bezier(.5,0,.8,.4) forwards}
-@keyframes coco-env-out{to{transform:translateY(45%) rotate(8deg) scale(.9);opacity:0}}
-
-/* The page is stacked over the envelope, so the card grows out of it on top while the envelope drops away behind. */
-.coco-scene{position:relative;z-index:3}
-/* The page behind it stays hidden until the note becomes the card; then the heading rises in and the card's contents fade up. */
-.coco-scene:is([data-stage=fly],[data-stage=open])>*{opacity:0}
-.coco-scene[data-stage=read]>:not(article){animation:coco-rise .55s cubic-bezier(.2,.9,.3,1) both}
-.coco-scene[data-stage=read]>.eyebrow{animation-delay:.08s}
-.coco-scene[data-stage=read]>h2{animation-delay:.16s}
-@keyframes coco-rise{from{opacity:0;transform:translateY(18px)}}
-.coco-scene[data-stage=read] .info-card>*{animation:coco-fade-up .35s ease-out .4s both}
-@keyframes coco-fade-up{from{opacity:0;transform:translateY(8px)}}
 .coco-solved{animation:coco-stamp .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes coco-stamp{from{opacity:0;transform:scale(.85) rotate(-2deg)}}
